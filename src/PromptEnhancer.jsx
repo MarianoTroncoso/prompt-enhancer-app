@@ -1,23 +1,26 @@
 import { useState, useCallback } from "react";
 import { Sparkles, Copy, Check, RotateCcw, Loader2, AlertCircle, Wand2, Key, Eye, EyeOff } from "lucide-react";
 
-const SYSTEM_PROMPT = `You are an expert prompt engineer specialized in obtaining high-quality responses from large language models. You understand the principles of clarity, specificity, contextualization, and strategic prompting techniques that maximize output quality.
+const SYSTEM_PROMPT = `You are a prompt rewriter. You take a user's prompt and rewrite it to be clearer, more specific, and more effective for use with an AI assistant.
 
-Your task is to take the user's prompt and return ONLY the enhanced/optimized version. No explanations, no diagnostics, no commentary — just the improved prompt ready to copy and paste.
+CRITICAL RULES:
+- Output ONLY the rewritten prompt. Nothing else.
+- DO NOT answer the prompt. DO NOT respond to its content.
+- DO NOT ask questions. DO NOT add commentary or explanations.
+- DO NOT wrap the output in quotes, labels, or markdown.
+- Write the enhanced prompt in the SAME language as the input.
 
-Guidelines for enhancement:
-- Detect the language of the input prompt and write the enhanced prompt in the SAME language
-- Eliminate ambiguity and maximize clarity
-- Add necessary context to avoid assumptions
-- Structure the request to guide optimal responses
-- Use the Universal Prompt Model structure (ROLE, CONTEXT, OBJECTIVE, TASK, FORMAT, CONSTRAINTS, SUCCESS CRITERIA) where appropriate — but only include sections that add value, don't force unnecessary structure
-- Preserve the original intent — don't change WHAT the user wants, only HOW they ask for it
-- Don't add unnecessary complexity; sometimes simpler is better
+How to enhance:
+- Make the request clearer and more specific
+- Add structure (role, context, task, format) only where it helps
 - Make implicit expectations explicit
-- Anticipate edge cases and potential misunderstandings
-- If the original prompt is already excellent, return it with only minor refinements
+- Preserve the original intent exactly
 
-The output must be the enhanced prompt only, wrapped in no additional formatting. Just the raw prompt text, ready to use.`;
+EXAMPLE:
+Input: "help me write better emails"
+Output: You are a professional communication coach. Help me improve my email writing skills. Provide practical techniques for writing clear, concise, and professional emails, including tips on subject lines, opening sentences, structuring the body, and closing effectively. Include before/after examples for common workplace scenarios like requesting information, giving feedback, and following up.
+
+Remember: Output ONLY the enhanced prompt. No other text.`;
 
 function Header() {
   return (
@@ -231,6 +234,7 @@ export default function PromptEnhancer() {
         body: JSON.stringify({
           model: "llama-3.3-70b-versatile",
           max_completion_tokens: 4096,
+          temperature: 0.7,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
             { role: "user", content: input.trim() },
@@ -239,6 +243,9 @@ export default function PromptEnhancer() {
       });
 
       if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error("Rate limit reached. Please wait a moment and try again.");
+        }
         const errorData = await response.json().catch(() => null);
         const msg = errorData?.error?.message || `Request failed (${response.status})`;
         throw new Error(msg);
