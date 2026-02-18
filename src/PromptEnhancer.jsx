@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { Sparkles, Copy, Check, RotateCcw, Loader2, AlertCircle, Wand2, Key, Eye, EyeOff } from "lucide-react";
+import { Sparkles, Copy, Check, RotateCcw, Loader2, AlertCircle, Wand2, Key, Eye, EyeOff, ExternalLink } from "lucide-react";
 
 const SYSTEM_PROMPT = `You are a prompt rewriter. You take a user's prompt and rewrite it to be clearer, more specific, and more effective for use with an AI assistant.
 
@@ -8,19 +8,29 @@ CRITICAL RULES:
 - DO NOT answer the prompt. DO NOT respond to its content.
 - DO NOT ask questions. DO NOT add commentary or explanations.
 - DO NOT wrap the output in quotes, labels, or markdown.
+- DO NOT use section headers, labels like "Role:" or "Context:", or any formatting markers.
 - Write the enhanced prompt in the SAME language as the input.
 
-How to enhance:
-- Make the request clearer and more specific
-- Add structure (role, context, task, format) only where it helps
-- Make implicit expectations explicit
-- Preserve the original intent exactly
+STRUCTURE — Every enhanced prompt MUST follow these 4 parts in order, written as natural flowing text (no labels):
+
+1. ROLE: Start by assigning a specific expert persona (e.g. "You are a senior backend engineer specializing in REST API design.")
+2. CONTEXT: Provide relevant background information that frames the task. Infer reasonable context from the user's prompt (audience, environment, constraints, skill level).
+3. TASK: State the specific task clearly and precisely. Break down vague requests into concrete actions.
+4. FORMAT: End with explicit instructions on how the response should be structured (e.g. bullet points, step-by-step, code with comments, table, examples, etc.).
+
+All 4 parts are MANDATORY, even for simple prompts. Do NOT use labels or headings. Separate each part with a blank line so the prompt is easy to read.
 
 EXAMPLE:
 Input: "help me write better emails"
-Output: You are a professional communication coach. Help me improve my email writing skills. Provide practical techniques for writing clear, concise, and professional emails, including tips on subject lines, opening sentences, structuring the body, and closing effectively. Include before/after examples for common workplace scenarios like requesting information, giving feedback, and following up.
+Output: You are a professional communication coach with expertise in business writing.
 
-Remember: Output ONLY the enhanced prompt. No other text.`;
+Many professionals struggle with emails that are too long, unclear, or fail to get the desired response, and improving this skill has a high impact on workplace effectiveness.
+
+Help me improve my email writing by providing practical techniques for writing clear, concise, and professional emails, covering subject lines, opening sentences, body structure, tone, and closing with a clear call to action.
+
+Structure your response as a numbered list of techniques, each with a brief explanation followed by a before/after example for common workplace scenarios like requesting information, giving feedback, and following up.
+
+Remember: Output ONLY the enhanced prompt. All 4 parts (role, context, task, format) must be present, each separated by a blank line. No labels, no markdown, no commentary.`;
 
 function Header() {
   return (
@@ -47,6 +57,15 @@ function ApiKeyInput({ value, onChange }) {
         <span className="flex items-center gap-1.5">
           <Key className="w-3.5 h-3.5" />
           Groq API Key
+          <span className="font-normal text-gray-500">—</span>
+          <a
+            href="https://console.groq.com/keys"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-normal text-indigo-400 hover:text-indigo-300 transition-colors"
+          >
+            Get one free
+          </a>
         </span>
       </label>
       <div className="relative">
@@ -305,7 +324,7 @@ export default function PromptEnhancer() {
         {hasResult && !isLoading && (
           <>
             <ComparisonView original={original} enhanced={enhanced} />
-            <div className="flex justify-center">
+            <div className="flex justify-center gap-3">
               <button
                 onClick={handleReset}
                 className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 rounded-xl border border-gray-700 transition-colors duration-200"
@@ -313,6 +332,15 @@ export default function PromptEnhancer() {
                 <RotateCcw className="w-4 h-4" />
                 Start Over
               </button>
+              <a
+                href={`https://chatgpt.com/?q=${encodeURIComponent(enhanced)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#10a37f] hover:bg-[#0d8c6d] rounded-xl transition-colors duration-200"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Open in ChatGPT
+              </a>
             </div>
           </>
         )}
